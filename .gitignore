@@ -1,0 +1,4 @@
+.env
+venv/
+fatura-latam.csv
+.vscode/
