@@ -27,22 +27,56 @@ df["Valor"] = df["Valor"].astype(float)
 df = df[["Data", "Lançamento", "Parcelamento", "Valor"]]
 #print(df.head())
 
+# Dicionário para categorias:
+minhas_regras = {
+
+"Saúde": ["farmacia", "seramm", "drogaria", "pague menos", "drogasil"],
+
+"Transporte": ["posto", "uber", "zurich"],
+
+"Casa": ["mercadolivre", "leroy", "karsten", "shopee", "marinaenxo", "magalu",
+          "sousa", "ferreira costa", "samsung no itau"],
+
+"Mercado": ["supermercado", "mercado", "padaria"],
+
+"Restaurante": ["ifood", "restaurante", "lanchonete"],
+
+"Vestuario": ["vestuario", "asics", "fila", "constance"],
+}
+
+def definir_categoria(nome):
+    nome = str(nome).lower() 
+    for categoria, palavras in minhas_regras.items():
+        for palavra in palavras:
+            if palavra in nome:
+                return categoria
+    return "Outros"
+
+df["Categoria"] = df["Lançamento"].apply(definir_categoria)
+
 # 1ª Tool: somar compras acima de determinado valor
 def somar_compras_acima_de(limite: float):
     """Soma o valor das compras acima de um determinado limite."""
-    altas = df[df["Valor"] > limite]
-    total = altas["Valor"].sum()
+    acima = df[df["Valor"] > limite]
+    total = acima["Valor"].sum()
     return f"O total de compras acima de R${limite:.2f} é R${total:.2f}."
 
 # 2ª Tool: somar por estabelecimento
-def somar_por_estabelecimento(termo: str):
+def somar_por_estabelecimento(estabelecimento: str):
     """ Soma os gastos de um estabelecimento ou termo na fatura"""
-    achados = df[df["Lançamento"].str.contains(termo, case=False, na=False)]
+    achados = df[df["Lançamento"].str.contains(estabelecimento, case=False, na=False)]
     total = achados["Valor"].sum()
-    return f"O total gasto com {termo} é R${total:.2f}."
+    return f"O total gasto com {estabelecimento} é R${total:.2f}."
+
+# 3ª Tool: resumo por categoria
+def resumo_por_categoria( ):
+    """Retorna o total gasto agrupado por categoria"""
+    compras = df[df["Valor"] > 0]
+    resumo = compras.groupby("Categoria")["Valor"].sum( )
+    return resumo.to_string( )
 
 #Conexão com o modelo de linguagem
-ferramentas = [somar_compras_acima_de, somar_por_estabelecimento]
+ferramentas = [somar_compras_acima_de, somar_por_estabelecimento, resumo_por_categoria]
 
 client = genai.Client()
 duvida = input("Pergunte sobre sua fatura:")
