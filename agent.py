@@ -1,58 +1,13 @@
 import os
 
-import pandas as pd
 from dotenv import load_dotenv
 from google import genai
+from tratamento import limpeza_dados
 
 load_dotenv()
 csv_path = os.getenv("CSV_PATH")
-df = pd.read_csv(csv_path, sep=";")
+df = limpeza_dados(csv_path)
 
-#print(df.head(5))
-
-# Limpeza de dados:
-
-df = df.dropna(subset=["Data"])
-#print(len(df))
-#print(df.head().to_string())
-
-df["Valor"] = df["Valor"].str.replace("R$", "", regex=False)
-df["Valor"] = df["Valor"].str.replace(".", "", regex=False)
-df["Valor"] = df["Valor"].str.replace(",", ".", regex=False)
-df["Valor"] = df["Valor"].astype(float)
-
-#print(df["Valor"].head())
-
-#Definindo apenas as colunas que serão utilizadas
-df = df[["Data", "Lançamento", "Parcelamento", "Valor"]]
-#print(df.head())
-
-# Dicionário para categorias:
-minhas_regras = {
-
-"Saúde": ["farmacia", "seramm", "drogaria", "pague menos", "drogasil"],
-
-"Transporte": ["posto", "uber", "zurich"],
-
-"Casa": ["mercadolivre", "leroy", "karsten", "shopee", "marinaenxo", "magalu",
-          "sousa", "ferreira costa", "samsung no itau"],
-
-"Mercado": ["supermercado", "mercado", "padaria"],
-
-"Restaurante": ["ifood", "restaurante", "lanchonete"],
-
-"Vestuario": ["vestuario", "asics", "fila", "constance"],
-}
-
-def definir_categoria(nome):
-    nome = str(nome).lower() 
-    for categoria, palavras in minhas_regras.items():
-        for palavra in palavras:
-            if palavra in nome:
-                return categoria
-    return "Outros"
-
-df["Categoria"] = df["Lançamento"].apply(definir_categoria)
 
 # 1ª Tool: somar compras acima de determinado valor
 def somar_compras_acima_de(limite: float):

@@ -2,3 +2,4 @@
 venv/
 fatura-latam.csv
 .vscode/
+__pycache__/
