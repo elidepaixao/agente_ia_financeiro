@@ -79,11 +79,15 @@ def resumo_por_categoria( ):
 ferramentas = [somar_compras_acima_de, somar_por_estabelecimento, resumo_por_categoria]
 
 client = genai.Client()
-duvida = input("Pergunte sobre sua fatura:")
-resposta = client.models.generate_content(
+chat = client.chats.create(
     model="gemini-3.5-flash-lite", 
-    contents=duvida, 
     config={"tools": ferramentas}
 )
-print(resposta.text)
+
+while True:
+    duvida = input("Pergunte sobre sua fatura: (ou 'sair'): ")
+    if duvida.lower() == "sair":
+        break
+    resposta = chat.send_message(duvida)
+    print(resposta.text)
 
